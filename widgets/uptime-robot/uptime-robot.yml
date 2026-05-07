@@ -1,0 +1,55 @@
+- type: custom-api
+  title: Uptime Robot
+  title-url: ${UPTIME_ROBOT_URL}
+  url: https://api.uptimerobot.com/v3/monitors
+  headers:
+    Authorization: Bearer ${UPTIME_ROBOT_API_KEY}
+  cache: 3m
+  template: |
+    {{ $defaultRows := 0 }} {{/* The number of rows to show before a "Show more" button, set to 0 to always show all */}}
+
+    {{ if not (.JSON.Exists "data") }}
+    <p class="color-negative">Error reading response</p>
+    {{ else if eq (len (.JSON.Array "data")) 0 }}
+    <p>No monitors found</p>
+    {{ else }}
+
+    <ul class="dynamic-columns list-gap-8{{if ge $defaultRows 1}} list collapsible-container{{end}}" data-collapse-after="{{$defaultRows}}">
+      {{ range .JSON.Array "data" }}
+      {{ $status := .String "status" }}
+
+      <div class="flex items-center gap-12">
+        <a class="size-title-dynamic color-highlight text-truncate block grow" href="{{ .String "url" }}" target="_blank" rel="noreferrer">
+          {{ .String "friendlyName" }}
+        </a>
+
+        {{ if eq $status "UP" }}
+          <div>UP</div>
+
+          <div class="monitor-site-status-icon-compact" title="UP">
+            <svg fill="var(--color-positive)" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+              <path
+                fill-rule="evenodd"
+                d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z"
+                clip-rule="evenodd">
+              </path>
+            </svg>
+          </div>
+        {{ else }}
+          <div>
+            <span class="color-negative">DOWN</span>
+          </div>
+          <div class="monitor-site-status-icon-compact" title="{{ if .Exists "lastIncident.reason" }}{{ .String "lastIncident.reason" }}{{ else }}Monitor Down{{ end }}">
+            <svg fill="var(--color-negative)" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+              <path
+                fill-rule="evenodd"
+                d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495ZM10 5a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 10 5Zm0 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"
+                clip-rule="evenodd">
+              </path>
+            </svg>
+          </div>
+        {{ end }}
+      </div>
+      {{ end }}
+    </ul>
+    {{ end }}

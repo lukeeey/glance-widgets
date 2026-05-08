@@ -1,0 +1,87 @@
+- type: custom-api
+  title: Customer & Local Services Queues
+  url: https://sojpublicdata.blob.core.windows.net/cls/queues.json
+  cache: 1m
+  template: |
+    {{ if not (.JSON.Exists "queues") }}
+      <p class="color-negative">Error reading response</p>
+
+    {{ else }}
+
+    <ul class="list list-gap-10">
+
+      {{ range .JSON.Array "queues" }}
+
+      {{ $waiting := .Int "customersWaiting" }}
+      {{ $waitTime := .Int "waitingTimeMinutes" }}
+      {{ $isOpen := .Bool "open" }}
+
+      <li>
+        <div class="flex items-start justify-between gap-10">
+
+          <div class="grow min-width-0">
+
+            <div class="size-title-dynamic">
+              {{ .String "displayName" }}
+            </div>
+
+            <div class="color-subdue size-h5">
+
+              {{ if not $isOpen }}
+                Closed
+
+              {{ else if eq $waiting 0 }}
+                No waiting customers
+
+              {{ else }}
+                {{ $waiting }} waiting • {{ $waitTime }} min
+
+              {{ end }}
+
+            </div>
+
+          </div>
+
+          <div class="shrink-0">
+
+            {{ if not $isOpen }}
+              <div class="monitor-site-status-icon-compact" title="Closed">
+                <svg fill="var(--color-negative)" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd"
+                    d="M10 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16Zm3.53-10.97a.75.75 0 0 0-1.06-1.06L10 8.44 7.53 5.97a.75.75 0 0 0-1.06 1.06L8.94 9.5l-2.47 2.47a.75.75 0 1 0 1.06 1.06L10 10.56l2.47 2.47a.75.75 0 0 0 1.06-1.06L11.06 9.5l2.47-2.47Z"
+                    clip-rule="evenodd">
+                  </path>
+                </svg>
+              </div>
+
+            {{ else if gt $waitTime 15 }}
+              <div class="monitor-site-status-icon-compact" title="Busy">
+                <svg fill="var(--color-negative)" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd"
+                    d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495ZM10 5a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 10 5Zm0 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"
+                    clip-rule="evenodd">
+                  </path>
+                </svg>
+              </div>
+
+            {{ else }}
+              <div class="monitor-site-status-icon-compact" title="Normal">
+                <svg fill="var(--color-positive)" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd"
+                    d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z"
+                    clip-rule="evenodd">
+                  </path>
+                </svg>
+              </div>
+            {{ end }}
+
+          </div>
+
+        </div>
+      </li>
+
+      {{ end }}
+
+    </ul>
+
+    {{ end }}

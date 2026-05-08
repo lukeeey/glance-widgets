@@ -1,0 +1,77 @@
+- type: custom-api
+  title: Carpark Spaces
+  url: https://api.opendata.je/v1/carparks/spaces
+  cache: 1m
+  template: |
+    {{ $defaultRows := 0 }}
+
+    {{ if not (.JSON.Exists "results") }}
+      <p class="color-negative">Error reading response</p>
+    {{ else if eq (len (.JSON.Array "results")) 0 }}
+      <p>No car parks found</p>
+    {{ else }}
+
+    <ul class="dynamic-columns list-gap-8{{if ge $defaultRows 1}} list collapsible-container{{end}}" data-collapse-after="{{$defaultRows}}">
+      {{ range .JSON.Array "results" }}
+
+      {{ $available := .Int "spaces" }}
+      {{ $total := .Int "carparkInfo.spaces" }}
+
+      {{ $isFull := eq $available 0 }}
+      {{ $isLow := false }}
+
+      {{ if gt $total 0 }}
+        {{ $isLow = or (le $available 10) (le (div (mul $available 100) $total) 10) }}
+      {{ else }}
+        {{ $isLow = le $available 10 }}
+      {{ end }}
+
+      <div class="flex items-center gap-12">
+
+        <div class="size-title-dynamic text-truncate block grow">
+          {{ .String "name" }}
+        </div>
+
+        <div class="text-right">
+          {{ if $isFull }}
+            <div class="color-negative">FULL</div>
+          {{ else }}
+            <div>{{ $available }} spaces</div>
+          {{ end }}
+        </div>
+
+        {{ if $isFull }}
+           <div class="monitor-site-status-icon-compact" title="Full">
+            <svg fill="var(--color-negative)" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+              <path fill-rule="evenodd"
+                d="M10 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16Zm3.53-10.97a.75.75 0 0 0-1.06-1.06L10 8.44 7.53 5.97a.75.75 0 0 0-1.06 1.06L8.94 9.5l-2.47 2.47a.75.75 0 1 0 1.06 1.06L10 10.56l2.47 2.47a.75.75 0 0 0 1.06-1.06L11.06 9.5l2.47-2.47Z"
+                clip-rule="evenodd">
+              </path>
+            </svg>
+          </div>
+
+        {{ else if $isLow }}
+          <div class="monitor-site-status-icon-compact" title="Low">
+            <svg fill="var(--color-negative)" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+              <path fill-rule="evenodd"
+                d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495ZM10 5a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 10 5Zm0 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"
+                clip-rule="evenodd">
+              </path>
+            </svg>
+          </div>
+          
+        {{ else }}
+          <div class="monitor-site-status-icon-compact" title="Normal">
+            <svg fill="var(--color-positive)" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+              <path fill-rule="evenodd"
+                d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z"
+                clip-rule="evenodd">
+              </path>
+            </svg>
+          </div>
+        {{ end }}
+
+      </div>
+      {{ end }}
+    </ul>
+    {{ end }}

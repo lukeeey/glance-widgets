@@ -2,11 +2,13 @@
   title: Uptime Robot
   title-url: ${UPTIME_ROBOT_URL}
   url: https://api.uptimerobot.com/v3/monitors
+  options:
+    default-rows: 0 # The number of rows to show before a "Show more" button, set to 0 to always show all
   headers:
     Authorization: Bearer ${UPTIME_ROBOT_API_KEY}
   cache: 3m
   template: |
-    {{ $defaultRows := 0 }} {{/* The number of rows to show before a "Show more" button, set to 0 to always show all */}}
+    {{ $defaultRows := .Options.IntOr "default-rows" 0 }}
 
     {{ if not (.JSON.Exists "data") }}
     <p class="color-negative">Error reading response</p>
@@ -19,6 +21,7 @@
       {{ $status := .String "status" }}
 
       <div class="flex items-center gap-12">
+      
         <a class="size-title-dynamic color-highlight text-truncate block grow" href="{{ .String "url" }}" target="_blank" rel="noreferrer">
           {{ .String "friendlyName" }}
         </a>
@@ -35,6 +38,7 @@
               </path>
             </svg>
           </div>
+
         {{ else }}
           <div>
             <span class="color-negative">DOWN</span>

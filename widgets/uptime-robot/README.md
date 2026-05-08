@@ -25,7 +25,8 @@ By default, all monitors are shown.
 If you have a large number of monitors you may want to limit the number that are shown by default (the rest are expandable with a "Show more" button).
 
 To do this, find this line:
-```go
- {{ $defaultRows := 0 }} {{/* The number of rows to show before a "Show more" button, set to 0 to always show all */}}
+```yaml
+options:
+  default-rows: 0
  ```
  and change `0` to the number of rows you want, e.g. `5`
